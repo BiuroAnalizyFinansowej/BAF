@@ -368,8 +368,8 @@
                 txt += `• Rok ubiegły: Przychód ${fKwota(data.przychod_rok)}\n`;
                 txt += `• Rok bieżący: Przychód ${fKwota(data.przychod_biezacy)}\n`;
             } else {
-                txt += `• Rok ubiegły: Przychód ${fKwota(data.przychod_rok)} | Koszty ${fKwota(data.koszty_rok)}\n`;
-                txt += `• Rok bieżący: Przychód ${fKwota(data.przychod_biezacy)} | Koszty ${fKwota(data.koszty_biezacy)}\n`;
+                txt += `• Rok ubiegły: Przychód ${fKwota(data.przychod_rok)} | Dochód ${fKwota(data.koszty_rok)}\n`;
+                txt += `• Rok bieżący: Przychód ${fKwota(data.przychod_biezacy)} | Dochód ${fKwota(data.koszty_biezacy)}\n`;
             }
             txt += `• Dodatkowy dochód: ${data.dodatkowy_dochod === 'Tak' ? data.dodatkowy_dochod_opis : 'Nie'}\n\n`;
             
