@@ -271,11 +271,22 @@
             updateHighlighting();
         };
 
+        const polaDochodu = new Set(['koszty_rok', 'koszty_biezacy']);
         const kwotaInputs = document.querySelectorAll('.kwota-format');
+
+        function normalizujKwote(wartosc, pole, zachowajSamMinus = false) {
+            const cyfry = wartosc.replace(/\D/g, '');
+            const ujemna = polaDochodu.has(pole) && /^[-−]/.test(wartosc.trimStart());
+            return (ujemna && (cyfry || zachowajSamMinus) ? '-' : '') + cyfry;
+        }
+
+        function formatujKwote(kwota) {
+            return kwota.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
         kwotaInputs.forEach(input => {
-            input.addEventListener('input', function(e) {
-                let value = this.value.replace(/\D/g, ''); 
-                this.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, " "); 
+            input.addEventListener('input', function() {
+                this.value = formatujKwote(normalizujKwote(this.value, this.name, true));
             });
         });
 
@@ -426,6 +437,14 @@
         document.getElementById('formatkaForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
+            // Sam minus nie jest kwotą. Ujednolicamy dochód przed walidacją i notatką.
+            kwotaInputs.forEach(input => {
+                if (polaDochodu.has(input.name) && !input.disabled) {
+                    input.value = formatujKwote(normalizujKwote(input.value, input.name));
+                }
+            });
+            updateHighlighting();
+
             let isComplete = this.checkValidity();
             if (!isComplete) {
                 const isConfirmed = confirm("Jeszcze nie wszystkie wymagane pola zostały uzupełnione.\n\nCzy na pewno chcesz zapisać niepełną formatkę i wysłać ją z pustymi polami?");
@@ -450,10 +469,10 @@
             const pelnaNotatkaTekstowa = generateSummaryText(formDataObj);
             formDataObj['notatka_podsumowanie'] = pelnaNotatkaTekstowa;
 
-            // Czyszczenie kwot ze spacji do Arkusza
+            // Kwoty do Arkusza bez spacji, z zachowaniem znaku dochodu
             const kwotyKlucze = ['kwota', 'przychod_rok', 'koszty_rok', 'przychod_biezacy', 'koszty_biezacy'];
             kwotyKlucze.forEach(klucz => {
-                if(formDataObj[klucz]) formDataObj[klucz] = formDataObj[klucz].replace(/\D/g, ''); 
+                if (formDataObj[klucz]) formDataObj[klucz] = normalizujKwote(formDataObj[klucz], klucz);
             });
 
             // Dodanie informacji dla skryptu, czy to jest AKTUALIZACJA
